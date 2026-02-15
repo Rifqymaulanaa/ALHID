@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <title>Masjid Al-Hidayah BCC</title>
+    <link rel="icon" href="logo.png" type="image/png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Calistoga&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* =========================================
+           1. CSS VARIABLES & RESET
+           ========================================= */
+        :root {
+            --color-primary: #00945E;
+            --color-primary-dark: #006B43;
+            --color-primary-light: #E3FCEF;
+            --color-accent: #B9FBC0;
+            --color-text-heading: #1A2F23;
+            --color-text-body: #4A5D53;
+            --color-bg-main: #F7FBF9;
+            --color-white: #ffffff;
+
+            --glass-bg: rgba(255, 255, 255, 0.85); /* Sedikit lebih solid agar teks jelas */
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            --glass-blur: blur(12px);
+
+            --border-radius-md: 24px; /* Sudut lebih modern */
+            --container-width: 700px; /* Sedikit diperlebar untuk laptop */
+
+            --ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease-smooth: cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-bg-main);
+            color: var(--color-text-body);
+            
+            /* FIX POSISI SCROLL: Flex start agar konten mulai dari atas */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start; 
+            
+            min-height: 100vh;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        /* =========================================
+           2. BACKGROUND & ANIMATION
+           ========================================= */
+        .bg-aurora-container {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -1;
+            overflow: hidden;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+        }
+
+        .aurora-blob {
+            position: absolute;
+            filter: blur(80px);
+            opacity: 0.5;
+            animation: moveBlob 25s infinite alternate var(--ease-smooth);
+        }
+        .blob-1 { top: -10%; left: -10%; width: 500px; height: 500px; background: var(--color-primary-light); }
+        .blob-2 { bottom: -20%; right: -10%; width: 400px; height: 400px; background: var(--color-accent); animation-delay: -5s; }
+        .blob-3 { bottom: 30%; left: 20%; width: 300px; height: 300px; background: radial-gradient(circle, var(--color-white), var(--color-primary-light)); opacity: 0.7; animation-delay: -10s; }
+
+        @keyframes moveBlob {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+            100% { transform: translate(-50px, 150px) scale(0.9) rotate(180deg); }
+        }
+
+        /* =========================================
+           3. PRELOADER
+           ========================================= */
+        .preloader-curtain {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 9999; display: flex; pointer-events: none;
+        }
+        .curtain-panel {
+            flex: 1; background: var(--color-primary); height: 100%;
+            transform-origin: center;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z' fill='%23006B43' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+        .curtain-divider {
+            position: absolute; left: 50%; top: 0; bottom: 0; width: 2px;
+            background: linear-gradient(to bottom, transparent, #FFD700, transparent);
+            transform: translateX(-50%); opacity: 0;
+        }
+        body.loaded .curtain-left { animation: curtainOpenLeft 1.2s var(--ease-elastic) forwards; }
+        body.loaded .curtain-right { animation: curtainOpenRight 1.2s var(--ease-elastic) forwards; }
+        body.loaded .curtain-divider { animation: dividerFade 1.2s ease forwards; }
+        
+        @keyframes curtainOpenLeft { to { transform: scaleX(0); transform-origin: left; } }
+        @keyframes curtainOpenRight { to { transform: scaleX(0); transform-origin: right; } }
+        @keyframes dividerFade { 0% { opacity: 0; height: 0; top: 50%; } 50% { opacity: 1; height: 100%; top: 0; } 100% { opacity: 0; height: 100%; top: 0; } }
+
+        /* =========================================
+           4. BENTO GRID LAYOUT
+           ========================================= */
+        .main-content-mask {
+             opacity: 0; transform: scale(0.95); transition: all 0.8s var(--ease-elastic);
+             width: 100%; display: flex; justify-content: center;
+        }
+        body.loaded .main-content-mask { opacity: 1; transform: scale(1); }
+
+        .bento-container {
+            width: 100%; max-width: var(--container-width);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            /* Baris grid akan otomatis menyesuaikan tinggi konten, bukan fixed */
+            grid-auto-rows: minmax(min-content, max-content); 
+            gap: 16px;
+        }
+
+        /* --- RESPONSIVE BREAKPOINTS --- */
+        @media (max-width: 768px) {
+            .bento-container { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 480px) {
+            body { padding: 20px 15px; } /* Kurangi padding body di HP */
+            .bento-container { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            
+            /* Profile & Donasi Full Width di HP */
+            .card-profile { grid-column: 1 / -1 !important; }
+            .card-donation { grid-column: 1 / -1 !important; } 
+            .card-footer { grid-column: 1 / -1 !important; }
+        }
+
+        /* --- CARD STYLE DASAR --- */
+        .bento-card {
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--glass-shadow);
+            padding: 24px;
+            display: flex; flex-direction: column;
+            text-decoration: none; color: var(--color-text-heading);
+            position: relative; overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .bento-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 148, 94, 0.15);
+            border-color: var(--color-primary-light);
+        }
+
+        /* --- 1. PROFILE CARD --- */
+        .card-profile {
+            grid-column: span 2;
+            display: flex; flex-direction: row; align-items: center; gap: 20px;
+        }
+        .profile-img-wrapper {
+            width: 80px; height: 80px; flex-shrink: 0;
+            border-radius: 50%; border: 3px solid var(--color-white);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); overflow: hidden;
+        }
+        .profile-img-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-content h1 {
+            font-family: 'Calistoga', serif; font-size: 1.5rem; color: var(--color-primary-dark);
+            line-height: 1.2; margin-bottom: 5px;
+        }
+        .profile-content p { font-size: 0.9rem; font-weight: 500; color: var(--color-text-body); }
+        .verified-badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: var(--color-primary-light); color: var(--color-primary-dark);
+            padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 700;
+            margin-top: 8px;
+        }
+        
+        @media (max-width: 480px) {
+            .card-profile { flex-direction: column; text-align: center; padding: 30px 20px; }
+            .profile-content h1 { font-size: 1.4rem; }
+        }
+
+        /* --- 2. DONATION CARD (FIXED CLIPPING ISSUE) --- */
+        .card-donation {
+            grid-column: span 1;
+            grid-row: span 2; /* Mengambil tinggi 2 baris grid */
+            background: linear-gradient(160deg, var(--color-primary), var(--color-primary-dark));
+            color: var(--color-white);
+            border: none;
+            
+            /* Layout Flexbox untuk distribusi ruang */
+            justify-content: space-between; 
+            align-items: flex-start;
+        }
+        
+        /* Pattern Overlay */
+        .card-donation::before {
+            content: ''; position: absolute; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20.5V18H0v-2h20v-2H0v-2h20v-2H0V8h20V6H0V4h20V2H0V0h22v20h2V0h2v20h2V0h2v20h2V0h2v20h2V0h2v22H20v2h20v2H20v2h20v2H20v2h20v2H20v2h20v2H20v2h20v2H0v-2h20v-2H0v-2h20v-2H0v-2h20v-2H0v-2h20v-2H0v-2h20v-2H0v-2h20v-2H0v-2h20z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+            z-index: 0;
+        }
+        
+        /* Kontainer Konten Donasi */
+        .donation-inner {
+            position: relative; z-index: 1; width: 100%; height: 100%;
+            display: flex; flex-direction: column;
+        }
+
+        .donation-header { margin-bottom: 15px; }
+        .donation-icon-large { font-size: 3rem; color: var(--color-accent); margin-bottom: 15px; display: block;}
+        
+        .donation-content h2 {
+            font-family: 'Calistoga', serif; font-size: 1.6rem; 
+            line-height: 1.1; margin-bottom: 10px;
+        }
+        .tagline {
+            font-style: italic; font-weight: 500; color: var(--color-accent);
+            margin-bottom: 12px; font-size: 0.95rem; line-height: 1.4;
+        }
+        .desc-text {
+            font-size: 0.85rem; opacity: 0.9; line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        
+        /* Tombol Action - Full Width agar rapi */
+        .btn-donate-action {
+            background: var(--color-white); color: var(--color-primary-dark);
+            padding: 14px 20px; border-radius: 12px;
+            font-weight: 700; font-size: 0.95rem;
+            display: flex; align-items: center; justify-content: space-between;
+            transition: all 0.2s ease; margin-top: auto; /* Dorong ke bawah */
+        }
+        .btn-donate-action:hover { background: var(--color-accent); transform: scale(1.02); }
+
+        @media (max-width: 768px) {
+            .card-donation { grid-column: span 2; grid-row: span 1; }
+            .donation-inner { flex-direction: row; align-items: center; gap: 20px; }
+            .donation-icon-large { margin-bottom: 0; font-size: 2.5rem; }
+            .btn-donate-action { margin-top: 15px; width: fit-content; }
+        }
+        @media (max-width: 480px) {
+            .donation-inner { flex-direction: column; align-items: flex-start; }
+            .btn-donate-action { width: 100%; margin-top: 20px; justify-content: center; gap: 10px; }
+        }
+
+        /* --- 3. SOCIAL MEDIA CARDS --- */
+        .card-social {
+            aspect-ratio: 1 / 1; /* Kotak sempurna */
+            justify-content: center; align-items: center; text-align: center; gap: 10px;
+        }
+        .social-icon { font-size: 2.5rem; margin-bottom: 5px; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .card-social:hover .social-icon { transform: scale(1.2) rotate(-8deg); }
+        
+        .social-name { font-weight: 700; font-size: 0.9rem; }
+        .social-handle { font-size: 0.75rem; opacity: 0.6; }
+
+        @media (max-width: 480px) {
+            .social-handle { display: none; } /* Sembunyikan handle di HP agar tidak penuh */
+            .card-social { padding: 15px; }
+            .social-icon { font-size: 2rem; }
+        }
+
+        /* Brand Colors */
+        .card-instagram:hover { color: #E1306C; border-color: #E1306C; }
+        .card-tiktok:hover { color: #000000; border-color: #333; }
+        .card-facebook:hover { color: #1877F2; border-color: #1877F2; }
+        .card-youtube:hover { color: #FF0000; border-color: #FF0000; }
+
+        /* --- 4. FOOTER --- */
+        .card-footer {
+            grid-column: 1 / -1; /* Full width */
+            background: transparent; border: none; box-shadow: none;
+            padding: 20px 0; opacity: 0.7; font-size: 0.8rem;
+            text-align: center; backdrop-filter: none;
+        }
+
+        /* --- ENTRANCE ANIMATION --- */
+        .bento-card { opacity: 0; transform: translateY(30px); }
+        .bento-card.animate-in { animation: fadeInUp 0.8s var(--ease-elastic) forwards; }
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-aurora-container">
+        <div class="aurora-blob blob-1"></div>
+        <div class="aurora-blob blob-2"></div>
+        <div class="aurora-blob blob-3"></div>
+    </div>
+
+    <div class="preloader-curtain">
+        <div class="curtain-panel curtain-left"></div>
+        <div class="curtain-divider"></div>
+        <div class="curtain-panel curtain-right"></div>
+    </div>
+
+    <main class="main-content-mask">
+        <div class="bento-container">
+
+            <div class="bento-card card-profile js-tilt" data-tilt-max="3">
+                <div class="profile-img-wrapper">
+                    <img src="logo.png" alt="Logo Masjid">
+                </div>
+                <div class="profile-content">
+                    <h1>Masjid Al-Hidayah BCC</h1>
+                    <p>Pusat Peradaban & Pemberdayaan Umat.</p>
+                    <div class="verified-badge">
+                        <i class="fa-solid fa-circle-check"></i> Akun Resmi DKM
+                    </div>
+                </div>
+            </div>
+
+            <a href="https://forms.gle/39qLrtvmzniPtAa1A" target="_blank" class="bento-card card-donation js-tilt" data-tilt-max="5" data-tilt-glare="true">
+                <div class="donation-inner">
+                    <div class="donation-header">
+                        <i class="fa-solid fa-hand-holding-heart donation-icon-large"></i>
+                        <h2>Program Donatur Tetap</h2>
+                        <p class="tagline">"Sedikit tapi Istiqomah, Pahalanya Terus Mengalir."</p>
+                        <p class="desc-text">
+                           Bergabunglah menjadi Sahabat Al-Hidayah BCC. Layanan Auto Debet BSI yang aman, resmi & transparan.
+                        </p>
+                    </div>
+                    
+                    <div class="btn-donate-action">
+                        Daftar Sekarang <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+            </a>
+
+            <a href="https://www.instagram.com/alhidayahbcc.official/" target="_blank" class="bento-card card-social card-instagram js-tilt">
+                <i class="fab fa-instagram social-icon"></i>
+                <div class="social-name">Instagram</div>
+                <div class="social-handle">@alhidayahbcc</div>
+            </a>
+
+            <a href="https://www.tiktok.com/@alhidayahbcc.official" target="_blank" class="bento-card card-social card-tiktok js-tilt">
+                <i class="fab fa-tiktok social-icon"></i>
+                <div class="social-name">TikTok</div>
+                <div class="social-handle">Dakwah Kreatif</div>
+            </a>
+
+            <a href="https://www.facebook.com/profile.php?id=61587851960829" target="_blank" class="bento-card card-social card-facebook js-tilt">
+                <i class="fab fa-facebook social-icon"></i>
+                <div class="social-name">Facebook</div>
+                <div class="social-handle">Berita & Komunitas</div>
+            </a>
+
+            <a href="http://www.youtube.com/@alhidayahbcvbogor8955" target="_blank" class="bento-card card-social card-youtube js-tilt">
+                <i class="fab fa-youtube social-icon"></i>
+                <div class="social-name">YouTube</div>
+                <div class="social-handle">Kajian & Dokumentasi</div>
+            </a>
+
+            <div class="bento-card card-footer">
+                <p>© 2026 Masjid Al-Hidayah BCC</p>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // --- 1. FORCE SCROLL TO TOP ON REFRESH (MOBILE FIX) ---
+        if (history.scrollRestoration) {
+            history.scrollRestoration = 'manual'; // Matikan pengingat posisi scroll browser
+        }
+        window.onbeforeunload = function () {
+            window.scrollTo(0, 0); // Paksa ke atas sebelum unload
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // Pastikan saat load juga di atas
+            window.scrollTo(0, 0);
+
+            const body = document.body;
+            const bentoCards = document.querySelectorAll('.bento-card');
+
+            // --- 2. ENTRANCE ANIMATION ---
+            setTimeout(() => {
+                body.classList.add('loaded');
+                
+                // Staggered Animation
+                bentoCards.forEach((card, index) => {
+                    setTimeout(() => {
+                        card.classList.add('animate-in');
+                    }, 800 + (index * 100));
+                });
+
+                // Hapus tirai loading
+                setTimeout(() => {
+                    const curtain = document.querySelector('.preloader-curtain');
+                    if(curtain) curtain.remove();
+                }, 2500);
+            }, 500);
+
+            // --- 3. 3D TILT EFFECT (Vanilla JS Optimized) ---
+            const tiltElements = document.querySelectorAll('.js-tilt');
+            
+            // Cek apakah device touch screen (HP) agar tilt tidak mengganggu scroll
+            const isTouchDevice = 'ontouchstart' in document.documentElement;
+
+            if (!isTouchDevice) {
+                tiltElements.forEach(el => {
+                    const maxTilt = el.getAttribute('data-tilt-max') || 8;
+                    const hasGlare = el.getAttribute('data-tilt-glare') === 'true';
+                    let glareEl = null;
+
+                    if (hasGlare) {
+                        glareEl = document.createElement('div');
+                        glareEl.style.cssText = `position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.3), transparent 60%); opacity: 0; pointer-events: none; mix-blend-mode: overlay; transition: opacity 0.3s ease; z-index: 2;`;
+                        el.appendChild(glareEl);
+                    }
+
+                    el.addEventListener('mousemove', (e) => {
+                        const rect = el.getBoundingClientRect();
+                        const x = e.clientX - rect.left; 
+                        const y = e.clientY - rect.top; 
+                        const centerX = rect.width / 2;
+                        const centerY = rect.height / 2;
+                        const rotateX = ((y - centerY) / centerY) * -maxTilt;
+                        const rotateY = ((x - centerX) / centerX) * maxTilt;
+
+                        el.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+
+                        if (glareEl) {
+                            const glareX = ((x / rect.width) * 100);
+                            const glareY = ((y / rect.height) * 100);
+                            glareEl.style.background = `radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.3), transparent 50%)`;
+                            glareEl.style.opacity = '1';
+                        }
+                    });
+
+                    el.addEventListener('mouseleave', () => {
+                        el.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                        if (glareEl) glareEl.style.opacity = '0';
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>
